@@ -1,12 +1,13 @@
 {
   "name": "sestertivs-raid-bot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node api/webhook.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.57.4",
     "grammy": "^1.35.0"
   }
 }
