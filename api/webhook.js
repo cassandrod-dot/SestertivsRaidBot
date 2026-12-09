@@ -41,23 +41,25 @@ bot.command("start", async (ctx) => {
   await registerLegionary(ctx.from);
 
   await ctx.reply(
-    "🏛️ SESTERTIVS RAID BOT\n\n" +
+    "🏛️ WELCOME TO SESTERTIVS RAID BOT!\n\n" +
     "Welcome, Legionary!\n\n" +
-    "Commands:\n" +
-    "/raid LINK - Create a raid\n" +
-    "/classifica - View leaderboard\n\n" +
+    "Available commands:\n" +
+    "/raid LINK - Create a new raid\n" +
+    "/leaderboard - View the Legion leaderboard\n\n" +
     "ONE VISION. ONE COMMUNITY. ONE LEGION."
   );
 });
 
-// CREA RAID
+// CREATE RAID
 bot.command("raid", async (ctx) => {
   await registerLegionary(ctx.from);
 
   const url = String(ctx.match ?? "").trim();
 
   if (!/^https:\/\/(www\.)?(x\.com|twitter\.com)\/[^ ]+$/i.test(url)) {
-    await ctx.reply("Use: /raid https://x.com/username/status/123456");
+    await ctx.reply(
+      "Invalid link.\n\nUse: /raid https://x.com/username/status/123456"
+    );
     return;
   }
 
@@ -72,15 +74,15 @@ bot.command("raid", async (ctx) => {
 
   if (error) {
     console.error("Raid creation error:", error);
-    await ctx.reply("Unable to create raid.");
+    await ctx.reply("Unable to create the raid. Please try again.");
     return;
   }
 
   await ctx.reply(
     "🏛️ A NEW CALL TO THE LEGION!\n\n" +
     `Raid #${raid.id}\n\n` +
-    "Declare your actions below.\n" +
-    "Actions will receive points only after admin approval.\n\n" +
+    "Choose your action below.\n" +
+    "All actions are subject to administrator approval before points are awarded.\n\n" +
     "⚔️ ONE VISION. ONE COMMUNITY. ONE LEGION.",
     {
       reply_markup: {
@@ -95,7 +97,7 @@ bot.command("raid", async (ctx) => {
   );
 });
 
-// DICHIARAZIONE AZIONI
+// DECLARE RAID ACTIONS
 bot.callbackQuery(/^raid:(\d+):(like|repost|comment)$/, async (ctx) => {
   const [, raidId, action] = ctx.match;
 
@@ -115,29 +117,29 @@ bot.callbackQuery(/^raid:(\d+):(like|repost|comment)$/, async (ctx) => {
 
     if (!data) {
       await ctx.answerCallbackQuery({
-        text: "You already declared this action!"
+        text: "You have already declared this action!"
       });
       return;
     }
 
     await ctx.answerCallbackQuery({
-      text: "Action submitted for admin review."
+      text: "Action submitted for administrator review."
     });
 
   } catch (error) {
     console.error("Raid action error:", error);
 
     await ctx.answerCallbackQuery({
-      text: "Unable to record action. Try again.",
+      text: "Unable to record your action. Please try again.",
       show_alert: true
     });
   }
 });
 
-// PANNELLO ADMIN
+// ADMIN PANEL
 bot.command("admin", async (ctx) => {
   if (!isAdmin(ctx) || ctx.chat.type !== "private") {
-    await ctx.reply("⛔ Access denied.");
+    await ctx.reply("⛔ Access denied. Administrator access only.");
     return;
   }
 
@@ -155,12 +157,17 @@ bot.command("admin", async (ctx) => {
   }
 
   if (!data?.length) {
-    await ctx.reply("🏛️ ADMIN PANEL\n\nNo actions are waiting for review.");
+    await ctx.reply(
+      "🏛️ SESTERTIVS ADMIN PANEL\n\n" +
+      "No actions are currently waiting for review."
+    );
     return;
   }
 
   await ctx.reply(
-    `🏛️ SESTERTIVS ADMIN PANEL\n\nPending actions: ${data.length}`
+    "🏛️ SESTERTIVS ADMIN PANEL\n\n" +
+    `Pending actions: ${data.length}\n\n` +
+    "Review the declarations below."
   );
 
   for (const action of data) {
@@ -195,11 +202,11 @@ bot.command("admin", async (ctx) => {
   }
 });
 
-// APPROVAZIONE E RIFIUTO
+// APPROVE OR REJECT ACTIONS
 bot.callbackQuery(/^review:(\d+):(verified|rejected)$/, async (ctx) => {
   if (!isAdmin(ctx)) {
     await ctx.answerCallbackQuery({
-      text: "⛔ Unauthorized.",
+      text: "⛔ Unauthorized administrator.",
       show_alert: true
     });
     return;
@@ -229,12 +236,12 @@ bot.callbackQuery(/^review:(\d+):(verified|rejected)$/, async (ctx) => {
 
     await ctx.answerCallbackQuery({
       text: decision === "verified"
-        ? "✅ Action approved. Points assigned."
+        ? "✅ Action approved. Points awarded."
         : "❌ Action rejected."
     });
 
     await ctx.editMessageReplyMarkup({
-      reply_markup: { inline_keyboard: [] }
+      inline_keyboard: []
     });
 
   } catch (error) {
@@ -247,10 +254,10 @@ bot.callbackQuery(/^review:(\d+):(verified|rejected)$/, async (ctx) => {
   }
 });
 
-// MODIFICA MANUALE PUNTI
-bot.command("punti", async (ctx) => {
+// MANUAL POINT ADJUSTMENTS
+bot.command("points", async (ctx) => {
   if (!isAdmin(ctx) || ctx.chat.type !== "private") {
-    await ctx.reply("⛔ Access denied.");
+    await ctx.reply("⛔ Access denied. Administrator access only.");
     return;
   }
 
@@ -258,8 +265,10 @@ bot.command("punti", async (ctx) => {
 
   if (parts.length < 3) {
     await ctx.reply(
-      "Use:\n/punti TELEGRAM_ID +5 Motivo\n" +
-      "/punti TELEGRAM_ID -3 Motivo"
+      "POINTS ADJUSTMENT\n\n" +
+      "Use:\n" +
+      "/points TELEGRAM_ID +5 Reason\n" +
+      "/points TELEGRAM_ID -3 Reason"
     );
     return;
   }
@@ -276,7 +285,7 @@ bot.command("punti", async (ctx) => {
     Math.abs(points) > 1000 ||
     reason.length < 3
   ) {
-    await ctx.reply("Invalid Telegram ID, points or reason.");
+    await ctx.reply("Invalid Telegram ID, points amount or reason.");
     return;
   }
 
@@ -296,13 +305,13 @@ bot.command("punti", async (ctx) => {
     if (error) throw error;
 
     if (!data) {
-      await ctx.reply("Operation already recorded.");
+      await ctx.reply("This adjustment has already been recorded.");
       return;
     }
 
     await ctx.reply(
       "🏛️ POINTS UPDATED\n\n" +
-      `Legionary: ${telegramId}\n` +
+      `Legionary ID: ${telegramId}\n` +
       `Adjustment: ${points > 0 ? "+" : ""}${points}\n` +
       `Reason: ${reason}`
     );
@@ -313,8 +322,8 @@ bot.command("punti", async (ctx) => {
   }
 });
 
-// CLASSIFICA
-bot.command("classifica", async (ctx) => {
+// LEADERBOARD
+bot.command("leaderboard", async (ctx) => {
   const { data, error } = await supabase
     .from("legion_leaderboard")
     .select("username, first_name, points, position")
@@ -323,12 +332,12 @@ bot.command("classifica", async (ctx) => {
 
   if (error) {
     console.error("Leaderboard error:", error);
-    await ctx.reply("Unable to load leaderboard.");
+    await ctx.reply("Unable to load the leaderboard.");
     return;
   }
 
   if (!data?.length) {
-    await ctx.reply("The Legion leaderboard is empty.");
+    await ctx.reply("The Legion leaderboard is currently empty.");
     return;
   }
 
@@ -342,7 +351,7 @@ bot.command("classifica", async (ctx) => {
 
   await ctx.reply(
     "🏛️ SESTERTIVS LEGION\n" +
-    "⚔️ LEADERBOARD\n\n" +
+    "⚔️ OFFICIAL LEADERBOARD\n\n" +
     ranking.join("\n")
   );
 });
