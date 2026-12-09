@@ -138,7 +138,71 @@ bot.callbackQuery(/^raid:(\d+):(like|repost|comment)$/, async (ctx) => {
 });
 
 // PANNELLO AMMINISTRATORE
-bot.command("admin", async (ctx) => {
+
+bot.command("punti", async (ctx) => {
+  if (!isAdmin(ctx) || ctx.chat.type !== "private") {
+    await ctx.reply("⛔ Access denied.");
+    return;
+  }
+
+  const parts = String(ctx.match ?? "").trim().split(/\s+/);
+
+  if (parts.length < 3) {
+    await ctx.reply(
+      "Use:\n/punti TELEGRAM_ID +5 Motivo\n" +
+      "/punti TELEGRAM_ID -3 Motivo"
+    );
+    return;
+  }
+
+  const telegramId = Number(parts[0]);
+  const points = Number(parts[1]);
+  const reason = parts.slice(2).join(" ");
+
+  if (
+    !Number.isSafeInteger(telegramId) ||
+    telegramId <= 0 ||
+    !Number.isInteger(points) ||
+    points === 0 ||
+    Math.abs(points) > 1000
+  ) {
+    await ctx.reply("Invalid Telegram ID or points.");
+    return;
+  }
+
+  try {
+    const { data, error } = await supabase.rpc(
+      "adjust_legionary_points",
+      {
+        p_telegram_id: telegramId,
+        p_points: points,
+        p_reason: reason,
+        p_admin_telegram_id: ctx.from.id,
+        p_idempotency_key:
+          `admin:${ctx.from.id}:${Date.now()}`
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data) {
+      await ctx.reply("Operation already recorded.");
+      return;
+    }
+
+    await ctx.reply(
+      "🏛️ POINTS UPDATED\n\n" +
+      `Legionary: ${telegramId}\n` +
+      `Adjustment: ${points > 0 ? "+" : ""}${points}\n` +
+      `Reason: ${reason}`
+    );
+
+  } catch (error) {
+    console.error("Points adjustment error:", error);
+    await ctx.reply("Unable to update points.");
+  }
+});
+
   if (!isAdmin(ctx)) {
     await ctx.reply("⛔ Access denied.");
     return;
