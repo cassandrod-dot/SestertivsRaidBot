@@ -242,6 +242,115 @@ bot.command("punti", async (ctx) => {
       like: 1,
       repost: 3,
       comment: 2
+
+// PANNELLO AMMINISTRATORE
+
+bot.command("punti", async (ctx) => {
+  if (!isAdmin(ctx) || ctx.chat.type !== "private") {
+    await ctx.reply("⛔ Access denied.");
+    return;
+  }
+
+  const parts = String(ctx.match ?? "").trim().split(/\s+/);
+
+  if (parts.length < 3) {
+    await ctx.reply(
+      "Use:\n/punti TELEGRAM_ID +5 Motivo\n" +
+      "/punti TELEGRAM_ID -3 Motivo"
+    );
+    return;
+  }
+
+  const telegramId = Number(parts[0]);
+  const points = Number(parts[1]);
+  const reason = parts.slice(2).join(" ");
+
+  if (
+    !Number.isSafeInteger(telegramId) ||
+    telegramId <= 0 ||
+    !Number.isInteger(points) ||
+    points === 0 ||
+    Math.abs(points) > 1000 ||
+    reason.length < 3
+  ) {
+    await ctx.reply("Invalid Telegram ID, points or reason.");
+    return;
+  }
+
+  try {
+    const { data, error } = await supabase.rpc(
+      "adjust_legionary_points",
+      {
+        p_telegram_id: telegramId,
+        p_points: points,
+        p_reason: reason,
+        p_admin_telegram_id: ctx.from.id,
+        p_idempotency_key:
+          `admin:${ctx.from.id}:${Date.now()}`
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data) {
+      await ctx.reply("Operation already recorded.");
+      return;
+    }
+
+    await ctx.reply(
+      "🏛️ POINTS UPDATED\n\n" +
+      `Legionary: ${telegramId}\n` +
+      `Adjustment: ${points > 0 ? "+" : ""}${points}\n` +
+      `Reason: ${reason}`
+    );
+
+  } catch (error) {
+    console.error("Points adjustment error:", error);
+    await ctx.reply("Unable to update points.");
+  }
+});
+
+// COMANDO ADMIN
+bot.command("admin", async (ctx) => {
+  if (!isAdmin(ctx)) {
+    await ctx.reply("⛔ Access denied.");
+    return;
+  }
+
+  if (ctx.chat.type !== "private") {
+    await ctx.reply("Use the admin panel in a private chat with the bot.");
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("raid_actions")
+    .select("id, raid_id, telegram_id, action_type, declared_at")
+    .eq("verification_status", "declared")
+    .order("declared_at", { ascending: true })
+    .limit(10);
+
+  if (error) {
+    console.error("Admin panel error:", error);
+    await ctx.reply("Unable to load pending actions.");
+    return;
+  }
+
+  if (!data?.length) {
+    await ctx.reply("🏛️ ADMIN PANEL\n\nNo actions are waiting for review.");
+    return;
+  }
+
+  await ctx.reply(
+    `🏛️ SESTERTIVS ADMIN PANEL\n\n` +
+    `Pending actions: ${data.length}\n` +
+    "Review each declaration below."
+  );
+
+  for (const action of data) {
+    const points = {
+      like: 1,
+      repost: 3,
+      comment: 2
     };
 
     await ctx.reply(
@@ -270,6 +379,7 @@ bot.command("punti", async (ctx) => {
     );
   }
 });
+
 
 // APPROVAZIONE E RIFIUTO: SOLO AMMINISTRATORE
 bot.callbackQuery(/^review:(\d+):(verified|rejected)$/, async (ctx) => {
