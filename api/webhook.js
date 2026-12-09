@@ -5,13 +5,24 @@ import { createClient } from "@supabase/supabase-js";
 const token = process.env.BOT_TOKEN;
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SECRET_KEY;
+const adminTelegramId = Number(process.env.ADMIN_TELEGRAM_ID);
 
-if (!token || !supabaseUrl || !supabaseKey) {
-  throw new Error("Missing required environment variables");
+if (
+  !token ||
+  !supabaseUrl ||
+  !supabaseKey ||
+  !Number.isSafeInteger(adminTelegramId) ||
+  adminTelegramId <= 0
+) {
+  throw new Error("Missing or invalid environment variables");
 }
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 const bot = new Bot(token);
+
+function isAdmin(ctx) {
+  return ctx.from?.id === adminTelegramId;
+}
 
 async function registerLegionary(user) {
   const { error } = await supabase
@@ -68,7 +79,8 @@ bot.command("raid", async (ctx) => {
   await ctx.reply(
     "🏛️ A NEW CALL TO THE LEGION!\n\n" +
     `Raid #${raid.id}\n\n` +
-    "Declare your actions below.\n\n" +
+    "Declare your actions below.\n" +
+    "Actions will receive points only after admin approval.\n\n" +
     "⚔️ ONE VISION. ONE COMMUNITY. ONE LEGION.",
     {
       reply_markup: {
@@ -83,6 +95,7 @@ bot.command("raid", async (ctx) => {
   );
 });
 
+// Dichiarazione delle azioni da parte dei legionari
 bot.callbackQuery(/^raid:(\d+):(like|repost|comment)$/, async (ctx) => {
   const [, raidId, action] = ctx.match;
 
@@ -110,14 +123,8 @@ bot.callbackQuery(/^raid:(\d+):(like|repost|comment)$/, async (ctx) => {
       return;
     }
 
-    const points = {
-      like: 1,
-      repost: 3,
-      comment: 2
-    };
-
     await ctx.answerCallbackQuery({
-      text: `Action recorded! +${points[action]} points.`
+      text: "Action submitted for admin review."
     });
 
   } catch (error) {
@@ -130,6 +137,132 @@ bot.callbackQuery(/^raid:(\d+):(like|repost|comment)$/, async (ctx) => {
   }
 });
 
+// PANNELLO AMMINISTRATORE
+bot.command("admin", async (ctx) => {
+  if (!isAdmin(ctx)) {
+    await ctx.reply("⛔ Access denied.");
+    return;
+  }
+
+  if (ctx.chat.type !== "private") {
+    await ctx.reply("Use the admin panel in a private chat with the bot.");
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("raid_actions")
+    .select("id, raid_id, telegram_id, action_type, declared_at")
+    .eq("verification_status", "declared")
+    .order("declared_at", { ascending: true })
+    .limit(10);
+
+  if (error) {
+    console.error("Admin panel error:", error);
+    await ctx.reply("Unable to load pending actions.");
+    return;
+  }
+
+  if (!data?.length) {
+    await ctx.reply("🏛️ ADMIN PANEL\n\nNo actions are waiting for review.");
+    return;
+  }
+
+  await ctx.reply(
+    `🏛️ SESTERTIVS ADMIN PANEL\n\n` +
+    `Pending actions: ${data.length}\n` +
+    "Review each declaration below."
+  );
+
+  for (const action of data) {
+    const points = {
+      like: 1,
+      repost: 3,
+      comment: 2
+    };
+
+    await ctx.reply(
+      `⚔️ ACTION #${action.id}\n\n` +
+      `Legionary ID: ${action.telegram_id}\n` +
+      `Raid: #${action.raid_id}\n` +
+      `Action: ${action.action_type.toUpperCase()}\n` +
+      `Potential points: +${points[action.action_type]}\n` +
+      `Declared: ${action.declared_at}`,
+      {
+        reply_markup: {
+          inline_keyboard: [
+            [
+              {
+                text: "✅ APPROVE",
+                callback_data: `review:${action.id}:verified`
+              },
+              {
+                text: "❌ REJECT",
+                callback_data: `review:${action.id}:rejected`
+              }
+            ]
+          ]
+        }
+      }
+    );
+  }
+});
+
+// APPROVAZIONE E RIFIUTO: SOLO AMMINISTRATORE
+bot.callbackQuery(/^review:(\d+):(verified|rejected)$/, async (ctx) => {
+  if (!isAdmin(ctx)) {
+    await ctx.answerCallbackQuery({
+      text: "⛔ Unauthorized.",
+      show_alert: true
+    });
+    return;
+  }
+
+  const [, actionId, decision] = ctx.match;
+
+  try {
+    const { data, error } = await supabase.rpc(
+      "review_raid_action",
+      {
+        p_action_id: Number(actionId),
+        p_decision: decision,
+        p_admin_telegram_id: ctx.from.id
+      }
+    );
+
+    if (error) {
+      console.error("Review error:", error);
+      throw new Error(error.message);
+    }
+
+    if (!data) {
+      await ctx.answerCallbackQuery({
+        text: "This action has already been reviewed.",
+        show_alert: true
+      });
+      return;
+    }
+
+    await ctx.answerCallbackQuery({
+      text: decision === "verified"
+        ? "✅ Action approved. Points assigned."
+        : "❌ Action rejected."
+    });
+
+    await ctx.editMessageReplyMarkup({
+      inline_keyboard: []
+    });
+
+  } catch (error) {
+    console.error("Admin review error:", error);
+
+    await ctx.answerCallbackQuery({
+      text: "Unable to review this action.",
+      show_alert: true
+    });
+  }
+});
+
+// CLASSIFICA
 bot.command("classifica", async (ctx) => {
   const { data, error } = await supabase
     .from("legion_leaderboard")
