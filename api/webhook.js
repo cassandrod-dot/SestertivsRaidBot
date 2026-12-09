@@ -324,11 +324,12 @@ bot.command("points", async (ctx) => {
 
 // LEADERBOARD
 bot.command("leaderboard", async (ctx) => {
-  const { data, error } = await supabase
-    .from("legion_leaderboard")
-    .select("username, first_name, points, position")
-    .order("points", { ascending: false })
-    .limit(10);
+const { data, error } = await supabase
+  .from("legion_leaderboard")
+  .select("username, first_name, points, position, telegram_id")
+  .neq("telegram_id", 1286327704)
+  .order("points", { ascending: false })
+  .limit(10);
 
   if (error) {
     console.error("Leaderboard error:", error);
