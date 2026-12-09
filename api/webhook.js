@@ -25,7 +25,13 @@ async function registerLegionary(user) {
       { onConflict: "telegram_id" }
     );
 
-  if (error) throw error;
+  if (error) {
+  console.error("SUPABASE REGISTER ERROR:", error);
+
+  throw new Error(
+    `Supabase registration failed: ${error.message || JSON.stringify(error)}`
+  );
+  }
 }
 
 bot.command("start", async (ctx) => {
