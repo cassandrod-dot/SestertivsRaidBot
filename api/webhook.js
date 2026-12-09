@@ -16,21 +16,14 @@ const bot = new Bot(token);
 async function registerLegionary(user) {
   const { error } = await supabase
     .from("legionaries")
-    .upsert(
-      {
-        telegram_id: user.id,
-        username: user.username ?? null,
-        first_name: user.first_name ?? "Legionary"
-      },
-      { onConflict: "telegram_id" }
-    );
+    .upsert({
+      telegram_id: user.id,
+      username: user.username ?? null,
+      first_name: user.first_name ?? "Legionary"
+    }, { onConflict: "telegram_id" });
 
   if (error) {
-  console.error("SUPABASE REGISTER ERROR:", error);
-
-  throw new Error(
-    `Supabase registration failed: ${error.message || JSON.stringify(error)}`
-  );
+    throw new Error(`Registration error: ${error.message}`);
   }
 }
 
@@ -40,10 +33,9 @@ bot.command("start", async (ctx) => {
   await ctx.reply(
     "🏛️ SESTERTIVS RAID BOT\n\n" +
     "Welcome, Legionary!\n\n" +
-    "You are now registered in the Legion.\n\n" +
     "Commands:\n" +
     "/raid LINK - Create a raid\n" +
-    "/classifica - View the leaderboard\n\n" +
+    "/classifica - View leaderboard\n\n" +
     "ONE VISION. ONE COMMUNITY. ONE LEGION."
   );
 });
@@ -54,10 +46,7 @@ bot.command("raid", async (ctx) => {
   const url = String(ctx.match ?? "").trim();
 
   if (!/^https:\/\/(www\.)?(x\.com|twitter\.com)\/[^ ]+$/i.test(url)) {
-    await ctx.reply(
-      "Please use this format:\n\n" +
-      "/raid https://x.com/username/status/123456"
-    );
+    await ctx.reply("Use: /raid https://x.com/username/status/123456");
     return;
   }
 
@@ -72,22 +61,21 @@ bot.command("raid", async (ctx) => {
 
   if (error) {
     console.error("Raid creation error:", error);
-    await ctx.reply("Unable to create the raid. Please try again.");
+    await ctx.reply("Unable to create raid.");
     return;
   }
 
   await ctx.reply(
     "🏛️ A NEW CALL TO THE LEGION!\n\n" +
-    "Raid #" + raid.id + "\n\n" +
-    "Support this post voluntarily.\n" +
-    "Declare your actions using the buttons below.\n\n" +
+    `Raid #${raid.id}\n\n` +
+    "Declare your actions below.\n\n" +
     "⚔️ ONE VISION. ONE COMMUNITY. ONE LEGION.",
     {
       reply_markup: {
         inline_keyboard: [
-          [{ text: "❤️ LIKE", callback_data: `raid:${raid.id}:like` }],
-          [{ text: "🔁 REPOST", callback_data: `raid:${raid.id}:repost` }],
-          [{ text: "💬 COMMENT", callback_data: `raid:${raid.id}:comment` }],
+          [{ text: "❤️ LIKE (+1)", callback_data: `raid:${raid.id}:like` }],
+          [{ text: "🔁 REPOST (+3)", callback_data: `raid:${raid.id}:repost` }],
+          [{ text: "💬 COMMENT (+2)", callback_data: `raid:${raid.id}:comment` }],
           [{ text: "⚔️ OPEN POST ON X", url }]
         ]
       }
@@ -101,48 +89,42 @@ bot.callbackQuery(/^raid:(\d+):(like|repost|comment)$/, async (ctx) => {
   try {
     await registerLegionary(ctx.from);
 
-    const { data: raid, error: raidError } = await supabase
-      .from("raids")
-      .select("id")
-      .eq("id", Number(raidId))
-      .eq("status", "active")
-      .maybeSingle();
+    const { data, error } = await supabase.rpc(
+      "register_raid_action",
+      {
+        p_raid_id: Number(raidId),
+        p_telegram_id: ctx.from.id,
+        p_action_type: action
+      }
+    );
 
-    if (raidError || !raid) {
+    if (error) {
+      console.error("RAID ACTION RPC ERROR:", error);
+      throw new Error(error.message);
+    }
+
+    if (!data) {
       await ctx.answerCallbackQuery({
-        text: "This raid is no longer active.",
-        show_alert: true
+        text: "You already declared this action!"
       });
       return;
     }
 
-    const { error } = await supabase
-      .from("raid_actions")
-      .insert({
-        raid_id: Number(raidId),
-        telegram_id: ctx.from.id,
-        action_type: action,
-        verification_status: "declared"
-      });
-
-    if (error?.code === "23505") {
-      await ctx.answerCallbackQuery({
-        text: "You have already declared this action."
-      });
-      return;
-    }
-
-    if (error) throw error;
+    const points = {
+      like: 1,
+      repost: 3,
+      comment: 2
+    };
 
     await ctx.answerCallbackQuery({
-      text: "Action recorded as declared. Thank you, Legionary!"
+      text: `Action recorded! +${points[action]} points.`
     });
 
   } catch (error) {
     console.error("Raid action error:", error);
 
     await ctx.answerCallbackQuery({
-      text: "Unable to record your action. Try again.",
+      text: "Unable to record action. Try again.",
       show_alert: true
     });
   }
@@ -157,12 +139,12 @@ bot.command("classifica", async (ctx) => {
 
   if (error) {
     console.error("Leaderboard error:", error);
-    await ctx.reply("Unable to load the leaderboard.");
+    await ctx.reply("Unable to load leaderboard.");
     return;
   }
 
-  if (!data.length) {
-    await ctx.reply("The Legion leaderboard is still empty.");
+  if (!data?.length) {
+    await ctx.reply("The Legion leaderboard is empty.");
     return;
   }
 
