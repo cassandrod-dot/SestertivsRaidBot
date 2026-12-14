@@ -20,34 +20,12 @@ if (
 const supabase = createClient(supabaseUrl, supabaseKey);
 const bot = new Bot(token);
 
-const CHRISTMAS_END_DATE = "2026-12-25";
-
 function isAdmin(ctx) {
   return ctx.from?.id === adminTelegramId;
 }
 
 function isPrivate(ctx) {
   return ctx.chat?.type === "private";
-}
-
-function romeDate() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Rome",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).formatToParts(new Date());
-
-  const values = {};
-  for (const part of parts) {
-    values[part.type] = part.value;
-  }
-
-  return `${values.year}-${values.month}-${values.day}`;
-}
-
-function christmasIsOpen() {
-  return romeDate() <= CHRISTMAS_END_DATE;
 }
 
 async function registerLegionary(user) {
@@ -62,58 +40,6 @@ async function registerLegionary(user) {
   if (error) throw new Error(error.message);
 }
 
-async function getChristmasKeyboard() {
-  const { data: symbols, error: symbolsError } = await supabase
-    .from("christmas_symbols")
-    .select("symbol_number")
-    .order("symbol_number", { ascending: true });
-
-  if (symbolsError) throw symbolsError;
-
-  const { data: picks, error: picksError } = await supabase
-    .from("christmas_picks")
-    .select("symbol_number");
-
-  if (picksError) throw picksError;
-
-  const taken = new Set(
-    (picks ?? []).map(item => item.symbol_number)
-  );
-
-  const keyboard = [];
-
-  for (let row = 0; row < 10; row++) {
-    const buttons = [];
-
-    for (let col = 0; col < 10; col++) {
-      const number = row * 10 + col + 1;
-
-      if (!(symbols ?? []).some(
-        item => item.symbol_number === number
-      )) {
-        continue;
-      }
-
-      const label = String(number).padStart(2, "0");
-
-      buttons.push({
-        text: taken.has(number)
-          ? `🔒 ${label}`
-          : `🎁 ${label}`,
-        callback_data: taken.has(number)
-          ? `xmas:used:${number}`
-          : `xmas:pick:${number}`
-      });
-    }
-
-    if (buttons.length) keyboard.push(buttons);
-  }
-
-  return {
-    inline_keyboard: keyboard
-  };
-}
-
 // START
 bot.command("start", async (ctx) => {
   await registerLegionary(ctx.from);
@@ -123,8 +49,7 @@ bot.command("start", async (ctx) => {
     "Welcome, Legionary!\n\n" +
     "Available commands:\n" +
     "/raid LINK - Create a new raid\n" +
-    "/leaderboard - View the Legion leaderboard\n" +
-    "/christmas - Enter the Christmas game\n\n" +
+    "/leaderboard - View the Legion leaderboard\n\n" +
     "ONE VISION. ONE COMMUNITY. ONE LEGION."
   );
 });
@@ -436,227 +361,33 @@ bot.command("leaderboard", async (ctx) => {
   );
 });
 
-// CHRISTMAS GAME
+// CHRISTMAS GAME TEMPORARILY DISABLED
 bot.command("christmas", async (ctx) => {
-  if (!isPrivate(ctx)) {
-    await ctx.reply(
-      "🎄 Please open the bot in private chat and send /christmas."
-    );
-    return;
-  }
-
-  try {
-    await registerLegionary(ctx.from);
-
-    if (!christmasIsOpen()) {
-      await ctx.reply("🎄 The Christmas game is now closed. Thank you, Legionary!");
-      return;
-    }
-
-    const { data: existingPick, error: existingError } = await supabase
-      .from("christmas_picks")
-      .select("symbol_number")
-      .eq("telegram_id", ctx.from.id)
-      .maybeSingle();
-
-    if (existingError) throw existingError;
-
-    if (existingPick) {
-      const { data: symbol, error: symbolError } = await supabase
-        .from("christmas_symbols")
-        .select("reward_text")
-        .eq("symbol_number", existingPick.symbol_number)
-        .single();
-
-      if (symbolError) throw symbolError;
-
-      await ctx.reply(
-        "🎄 YOU HAVE ALREADY CHOSEN!\n\n" +
-        `Your symbol: #${String(existingPick.symbol_number).padStart(2, "0")}\n\n` +
-        `${symbol.reward_text}\n\n` +
-        "Each Legionary can choose only one symbol."
-      );
-      return;
-    }
-
-    const keyboard = await getChristmasKeyboard();
-
-    await ctx.reply(
-      "🏛️ SESTERTIVS CHRISTMAS\n" +
-      "🎄 THE 100 SYMBOLS 🎄\n\n" +
-      "Choose your Christmas symbol!\n\n" +
-      "⚔️ Only ONE symbol per Legionary.\n" +
-      "🎁 Each symbol can be chosen only once.\n" +
-      "🔒 Your choice cannot be changed.\n\n" +
-      "Choose carefully, Legionary!",
-      {
-        reply_markup: keyboard
-      }
-    );
-
-  } catch (error) {
-    console.error("Christmas game error:", error);
-    await ctx.reply("Unable to open the Christmas game. Please try again.");
-  }
+  await ctx.reply(
+    "🎄 SESTERTIVS CHRISTMAS\n\n" +
+    "The Christmas game is currently under development.\n" +
+    "The Legion will be notified when it is ready. ⚔️"
+  );
 });
 
-// ALREADY USED SYMBOL
-bot.callbackQuery(/^xmas:used:(\d+)$/, async (ctx) => {
-  await ctx.answerCallbackQuery({
-    text: "🔒 This symbol has already been chosen!",
-    show_alert: true
-  });
-});
-
-// CHOOSE SYMBOL
-bot.callbackQuery(/^xmas:pick:(\d+)$/, async (ctx) => {
-  const symbolNumber = Number(ctx.match[1]);
-
-  if (!isPrivate(ctx)) {
-    await ctx.answerCallbackQuery({
-      text: "Please play in the private bot chat.",
-      show_alert: true
-    });
-    return;
-  }
-
-  if (!Number.isInteger(symbolNumber) || symbolNumber < 1 || symbolNumber > 100) {
-    await ctx.answerCallbackQuery({
-      text: "Invalid symbol.",
-      show_alert: true
-    });
-    return;
-  }
-
-  if (!christmasIsOpen()) {
-    await ctx.answerCallbackQuery({
-      text: "🎄 The Christmas game is closed.",
-      show_alert: true
-    });
-    return;
-  }
-
-  try {
-    await registerLegionary(ctx.from);
-
-    const { data: inserted, error: insertError } = await supabase
-      .from("christmas_picks")
-      .insert({
-        symbol_number: symbolNumber,
-        telegram_id: ctx.from.id,
-        username: ctx.from.username ?? null,
-        first_name: ctx.from.first_name ?? "Legionary"
-      })
-      .select("symbol_number")
-      .single();
-
-    if (insertError) {
-      if (insertError.code === "23505") {
-        const { data: previousPick, error: previousError } = await supabase
-          .from("christmas_picks")
-          .select("symbol_number")
-          .eq("telegram_id", ctx.from.id)
-          .maybeSingle();
-
-        if (previousError) throw previousError;
-
-        if (previousPick) {
-          await ctx.answerCallbackQuery({
-            text: `You already chose symbol #${previousPick.symbol_number}.`,
-            show_alert: true
-          });
-        } else {
-          await ctx.answerCallbackQuery({
-            text: "🔒 This symbol has already been chosen by another Legionary.",
-            show_alert: true
-          });
-        }
-        return;
-      }
-
-      throw insertError;
-    }
-
-    const { data: symbol, error: symbolError } = await supabase
-      .from("christmas_symbols")
-      .select("reward_text")
-      .eq("symbol_number", inserted.symbol_number)
-      .single();
-
-    if (symbolError) throw symbolError;
-
-    const keyboard = await getChristmasKeyboard();
-
-    await ctx.answerCallbackQuery({
-      text: "🎄 Your symbol has been selected!"
-    });
-
-    await ctx.editMessageText(
-      "🏛️ SESTERTIVS CHRISTMAS\n\n" +
-      `🎁 YOU CHOSE SYMBOL #${String(symbolNumber).padStart(2, "0")}!\n\n` +
-      `${symbol.reward_text}\n\n` +
-      "Your choice has been registered.\n" +
-      "⚔️ ONE SYMBOL. ONE LEGIONARY.",
-      {
-        reply_markup: keyboard
-      }
-    );
-
-  } catch (error) {
-    console.error("Christmas selection error:", error);
-
-    await ctx.answerCallbackQuery({
-      text: "Unable to register your choice. Please try again.",
-      show_alert: true
-    });
-  }
-});
-
-// CHRISTMAS ADMIN
+// CHRISTMAS ADMIN TEMPORARILY DISABLED
 bot.command("christmasadmin", async (ctx) => {
   if (!isAdmin(ctx) || !isPrivate(ctx)) {
-    await ctx.reply("⛔ Administrator access only.");
+    await ctx.reply("⛔ Access denied. Administrator access only.");
     return;
   }
 
-  try {
-    const { data: picks, error } = await supabase
-      .from("christmas_picks")
-      .select("symbol_number, telegram_id, username, first_name, picked_at")
-      .order("picked_at", { ascending: true });
+  await ctx.reply(
+    "🎄 Christmas administration is temporarily disabled."
+  );
+});
 
-    if (error) throw error;
-
-    const total = picks?.length ?? 0;
-    const remaining = 100 - total;
-
-    let message =
-      "🏛️ SESTERTIVS CHRISTMAS ADMIN\n\n" +
-      `🎁 Symbols selected: ${total}/100\n` +
-      `🔓 Symbols remaining: ${remaining}\n\n`;
-
-    if (!total) {
-      message += "No symbols have been selected yet.";
-    } else {
-      message += "LATEST SELECTIONS:\n\n";
-
-      for (const pick of picks.slice(-20).reverse()) {
-        const name = pick.username
-          ? "@" + pick.username
-          : pick.first_name ?? "Unknown";
-
-        message +=
-          `#${String(pick.symbol_number).padStart(2, "0")} — ${name}\n` +
-          `ID: ${pick.telegram_id}\n\n`;
-      }
-    }
-
-    await ctx.reply(message);
-
-  } catch (error) {
-    console.error("Christmas admin error:", error);
-    await ctx.reply("Unable to load Christmas results.");
-  }
+// OLD CHRISTMAS BUTTONS TEMPORARILY DISABLED
+bot.callbackQuery(/^xmas:(used|pick):(\d+)$/, async (ctx) => {
+  await ctx.answerCallbackQuery({
+    text: "🎄 Christmas game is temporarily closed.",
+    show_alert: true
+  });
 });
 
 bot.catch((err) => {
