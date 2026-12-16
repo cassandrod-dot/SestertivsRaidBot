@@ -11,53 +11,76 @@
 body{margin:0;color:#f3e3c4;background:radial-gradient(ellipse at 50% -12%,#62401f 0,#2b1a10 37%,#130b07 82%);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
 .wrap{max-width:820px;margin:auto;padding:20px 13px 36px}
 header{text-align:center;padding:9px 0 17px}
-.overline{font:10px/1.5 Arial,sans-serif;letter-spacing:.28em;color:#d4ad6d;text-transform:uppercase}
+.overline{font:10px/1.5 Arial,sans-serif;letter-spacing:.28em;color:#d4ad6d;text-tra
+nsform:uppercase}
 h1{font-size:clamp(31px,8vw,52px);letter-spacing:.075em;margin:8px 0 5px;color:#f2d69e;text-shadow:0 2px 2px #4c2b12,0 0 18px #b67a36;line-height:1.08}
-h1 .v{color:#b43b2c}
+h1 
+.v{color:#b43b2c}
 .subtitle{font-size:clamp(12px,3vw,16px);letter-spacing:.17em;color:#d7b77e;text-transform:uppercase}
-.rule{height:1px;max-width:370px;margin:17px auto;background:linear-gradient(90deg,transparent,#bd8e4e,#f0d49a,#bd8e4e,transparent)}
-.crest{width:94px;height:94px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#6e4827 0,#3a2415 58%,#160d09 72%);border:3px double #c49a58;box-shadow:0 0 0 4px #24150e,0 0 0 5px #8e6335,0 8px 22px #0009,inset 0 0 18px #e6bd6a35}
-.crest:before,.crest:after{content:"";position:absolute;inset:7px;border:1px solid #d5b16e;border-radius:50%}
+.rule{height:1px;max-width:370px;margin:17px 
+auto;background:linear-gradient(90deg,transparent,#bd8e4e,#f0d49a,#bd8e4e,transparent)}
+.crest{width:94px;height:94px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#6e4827 
+0,#3a2415 58%,#160d09 72%);border:3px double #c49a58;box-shadow:0 0 0 4px #24150e,0 0 0 5px #8e6335,0 8px 22px #0009,inset 0 0 18px #e6bd6a35}
+.crest:before,.crest:after{content:"";position:absolute;inset:7px;border:1p
+x solid #d5b16e;border-radius:50%}
 .crest:after{inset:12px;border-style:dashed;opacity:.5}
 .crest span{font-size:43px;filter:drop-shadow(0 3px 3px #000)}
-.hero{border:1px solid #a87b42;border-radius:13px;padding:18px 14px 16px;text-align:center;background:linear-gradient(145deg,#432919,#21140d 68%,#180e09);box-shadow:0 12px 35px #0008,inset 0 0 25px #e0ad5b13;position:relative}
-.hero:before{content:"";position:absolute;inset:6px;border:1px solid #c39b5d66;border-radius:9px;pointer-events:none}
+.hero{border:1px solid #a87b42;border-radius:13px;padding:18px 14px 
+16px;text-align:center;background:linear-gradient(145deg,#432919,#21140d 68%,#180e09);box-shadow:0 12px 35px #0008,inset 0 0 25px #e0ad5b13;position:relative}
+.hero:before{content:"";position:absolute;inset:6px;border:1px solid 
+#c39b5d66;border-radius:9px;pointer-events:none}
 .hero .eagle{font-size:34px}
 .hero h2{font-size:clamp(17px,4vw,23px);letter-spacing:.12em;color:#efcf91;margin:7px 0 8px}
-.hero p{font-size:14px;line-height:1.55;color:#d4bd96;max-width:540px;margin:0 auto}
-.stats{display:flex;justify-content:center;gap:clamp(14px,5vw,36px);margin-top:16px;font:10px Arial,sans-serif;letter-spacing:.1em;color:#c9aa79;text-transform:uppercase}
+.hero 
+p{font-size:14px;line-height:1.55;color:#d4bd96;max-width:540px;margin:0 auto}
+.stats{display:flex;justify-content:center;gap:clamp(14px,5vw,36px);margin-top:16px;font:10px Arial,sans-serif;letter-spacing:.1em;color:#c9aa79;text-tran
+sform:uppercase}
 .stats b{display:block;color:#f3d9a5;font:bold 23px Georgia;margin-bottom:4px}
-.notice{border:1px solid #79552f;background:#21160f;border-radius:8px;padding:11px 12px;margin:14px 0;color:#d1b78d;font:12px/1.5 Arial,sans-serif;text-align:center}
+.notice{border:1px solid #79552f;background:#21160f;border-radius:8px;padding:11px 
+12px;margin:14px 0;color:#d1b78d;font:12px/1.5 Arial,sans-serif;text-align:center}
 .grid-head{display:flex;align-items:end;justify-content:space-between;margin:21px 2px 11px;gap:8px}
-.grid-head h3{margin:0;color:#efcf91;font-size:17px;letter-spacing:.1em}
+.grid-head 
+h3{margin:0;color:#efcf91;font-size:17px;letter-spacing:.1em}
 .grid-head small{color:#b69769;font:10px Arial,sans-serif;letter-spacing:.08em;text-align:right}
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.tile{appearance:none;border:1px solid #9a6d39;border-radius:50%;aspect-ratio:1/1;min-width:0;padding:4px;background:radial-gradient(circle at 35% 25%,#8c6132 0,#50331d 42%,#24150d 73%,#120b07 100%);color:#f1d49a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;box-shadow:inset 0 0 0 2px #24150e,inset 0 0 0 3px #bd9254,inset 0 0 13px #000a,0 3px 7px #0008;cursor:pointer;transition:transform .12s,border-color .12s}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));ga
+p:8px}
+.tile{appearance:none;border:1px solid #9a6d39;border-radius:50%;aspect-ratio:1/1;min-width:0;padding:4px;background:radial-gradient(circle at 35% 25%,#8c6132 0,#50331d 42%,#24150d 73%,#120b07 
+100%);color:#f1d49a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;box-shadow:inset 0 0 0 2px #24150e,inset 0 0 0 3px #bd9254,inset 0 0 13px #000a,0 3px 7px 
+#0008;cursor:pointer;transition:transform .12s,border-color .12s}
 .tile:before{content:"";position:absolute;inset:6px;border:1px dotted #e2c18488;border-radius:50%;pointer-events:none}
 .tile:active{transform:scale(.95)}
-.tile .sigil{font-size:clamp(19px,5.2vw,29px);line-height:1.1;filter:drop-shadow(0 2px 2px #000)}
+.tile 
+.sigil{font-size:clamp(19px,5.2vw,29px);line-height:1.1;filter:drop-shadow(0 2px 2px #000)}
 .tile .num{font:9px Arial,sans-serif;letter-spacing:.12em;color:#e5c58b}
-.tile .mini{font:6px Arial,sans-serif;letter-spacing:.12em;color:#b99662}
+.tile .mini{font:6px 
+Arial,sans-serif;letter-spacing:.12em;color:#b99662}
 .tile.taken{filter:grayscale(.8);opacity:.42;cursor:not-allowed}
-.tile.taken:after{content:"CLAIMED";position:absolute;bottom:17%;font:7px Arial,sans-serif;letter-spacing:.12em;color:#f2d9a9;background:#24150eaa;padding:2px 4px;border-radius:3px}
+.tile.taken:after{content:"CLAIMED";position:absolute;bottom:17%;font:7px 
+Arial,sans-serif;letter-spacing:.12em;color:#f2d9a9;background:#24150eaa;padding:2px 4px;border-radius:3px}
 .tile.selected{border:2px solid #f5dfa9;box-shadow:0 0 17px #e4ba6c88,inset 0 0 0 2px #24150e}
 .legend{display:flex;justify-content:center;gap:17px;margin:14px 0;color:#c5a77a;font:10px Arial,sans-serif}
-footer{text-align:center;color:#a78a61;font:10px/1.8 Arial,sans-serif;letter-spacing:.14em;margin-top:24px}
+footer{text-align:center;color:#a78a61;font:10px/1.8 
+Arial,sans-serif;letter-spacing:.14em;margin-top:24px}
 .modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
 .modal.open{display:flex}
-.dialog{width:min(100%,390px);border:2px double #bd9254;border-radius:14px;padding:23px 20px;background:radial-gradient(circle at top,#57391f,#21130c 65%);text-align:center;box-shadow:0 15px 50px #000}
+.dialog{width:min(100%,390px);border:2px double #bd9254;border-radius:14px;padding:23px 20px;background:radial-gradient(circle at top,#57391f,#21130c 65%);text-align:center;box-shadow:0 15px 
+50px #000}
 .dialog .big{font-size:57px;filter:drop-shadow(0 3px 3px #000)}
 .dialog h3{color:#f0d39a;margin:7px 0;letter-spacing:.1em}
 .dialog p{color:#d2b88e;font:13px/1.5 Arial,sans-serif}
-.dialog .btn{margin-top:15px;padding:12px 22px;border-radius:6px;border:1px solid #b78a4c;background:#7e261d;color:#fff0d0;font-weight:bold;letter-spacing:.08em}
-@media(min-width:560px){.grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:10px}.tile .sigil{font-size:25px}.tile .num{font-size:9px}}
+.dialog 
+.btn{margin-top:15px;padding:12px 22px;border-radius:6px;border:1px solid #b78a4c;background:#7e261d;color:#fff0d0;font-weight:bold;letter-spacing:.08em}
+@media(min-width:560px){.grid{grid-template-columns:repeat(
+10,minmax(0,1fr));gap:10px}.tile .sigil{font-size:25px}.tile .num{font-size:9px}}
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 <div class="wrap">
 <header>
 <div class="overline">SENATUS POPULUSQUE ROMANUS · THE LEGION</div>
-<h1>SESTERTI<span class="v">V</span>S</h1>
+<h1>SESTERTI<span 
+class="v">V</span>S</h1>
 <div class="subtitle">THE 100 SEALS OF ROME</div>
 <div class="rule"></div>
 <div class="crest"><span>🦅</span></div>
@@ -66,15 +89,18 @@ footer{text-align:center;color:#a78a61;font:10px/1.8 Arial,sans-serif;letter-spa
 <section class="hero">
 <div class="eagle">🏛️ ⚔️ 🏺</div>
 <h2>THE LEGION'S CHRISTMAS TREASURE</h2>
-<p>One hundred ancient seals have emerged from the ruins of Rome. Each bears a symbol of the Empire. Choose one and leave your mark on the legend.</p>
+<p>One hundred ancient seals have emerged from the ruins of Rome. Each bears a symbol of the Empire. 
+Choose one and leave your mark on the legend.</p>
 <div class="stats">
 <div><b id="available">100</b>Available</div>
-<div><b id="claimed">0</b>Claimed</div>
+<div><b 
+id="claimed">0</b>Claimed</div>
 <div><b>1</b>One seal per person</div>
 </div>
 </section>
 
-<div class="notice">PREVIEW — Seal selection will be enabled after the secure Telegram and Supabase connection is installed.</div>
+<div class="notice">PREVIEW — Telegram connection test. Seal 
+selection is not open yet.</div>
 
 <div class="grid-head">
 <h3>THE IMPERIAL SEALS</h3>
@@ -91,60 +117,183 @@ footer{text-align:center;color:#a78a61;font:10px/1.8 Arial,sans-serif;letter-spa
 <footer>ONE VISION · ONE COMMUNITY · ONE LEGION<br><br>SESTERTIVS © 2026</footer>
 </div>
 
-<div class="modal" id="modal">
+<div class="modal" 
+id="modal">
 <div class="dialog">
 <div class="big" id="modalIcon">✦</div>
 <h3 id="modalTitle">SEAL 01</h3>
-<p id="modalText">Seal preview. Selections are not active yet.</p>
-<button class="btn" id="close">CLOSE</button>
+<p id="modalText">Preview only. Selections are not active yet.</p>
+<button class="btn" id="close" 
+type="button">CLOSE</button>
 </div>
 </div>
 
 <script>
 const seals = [
-["🦅","EAGLE"],["🏛️","SENATE"],["⚔️","GLADIUS"],["🛡️","SHIELD"],["👑","CROWN"],
+["🦅","EAGLE"],["🏛️","SENATE"],["⚔️","GLADIUS"],["🛡️","SHIELD"],["
+👑","CROWN"],
 ["🐺","SHE-WOLF"],["🦁","LION"],["🐍","SERPENT"],["🦉","MINERVA"],["🔱","NEPTUNE"],
 ["🏺","AMPHORA"],["🪙","DENARIUS"],["📜","EDICT"],["🗝️","KEY"],["🏆","TROPHY"],
 ["🦅‍⬛","EAGLE-BEARER"],["🐎","HORSE"],["🐂","BULL"],["🐗","BOAR"],["🦌","STAG"],
 ["🕊️","PEACE"],["🦚","PEACOCK"],["🐬","DOLPHIN"],["🐢","TORTOISE"],["🦂","SCORPION"],
-["🌿","LAUREL"],["🌾","WHEAT"],["🍇","VINE"],["🌳","OAK"],["🌹","ROSE"],
+["🌿","LAUREL"],["🌾","WHEAT"],["🍇","VINE"],["🌳","OAK"],["🌹","ROS
+E"],
 ["🔥","VESTA"],["☀️","SOL"],["🌙","LUNA"],["⭐","STAR"],["⚡","JUPITER"],
 ["🔨","VULCAN"],["🎭","THEATRE"],["🏟️","ARENA"],["🏹","BOW"],["🪓","AXE"],
 ["🪶","PLUME"],["🪖","HELMET"],["🧭","VOYAGE"],["⛵","TRIREME"],["🚩","STANDARD"],
 ["🏹","ARCHER"],["🧱","BRICK"],["🪨","STONE"],["🗿","STATUE"],["🕯️","OIL LAMP"],
-["🏺","KRATER"],["🍷","CHALICE"],["⚖️","JUSTICE"],["📯","CORNU"],["🥁","TYMPANUM"],
+["🏺","KRATER"],["🍷","CHALICE"],["⚖️","JUSTICE"],["📯","CORNU"],["🥁"
+,"TYMPANUM"],
 ["🎖️","HONOUR"],["🔔","BELL"],["🧿","TALISMAN"],["💎","GEMSTONE"],["🪬","AMULET"],
 ["🦇","NIGHTFALL"],["🐦‍⬛","RAVEN"],["🦢","SWAN"],["🐝","BEE"],["🦋","BUTTERFLY"],
 ["🐏","RAM"],["🐐","GOAT"],["🐘","ELEPHANT"],["🐆","PANTHER"],["🐻","BEAR"],
 ["🌊","SEA"],["⛰️","CAPITOL"],["🌋","ETNA"],["🌪️","WIND"],["🌈","DAWN"],
-["🍃","BOUGH"],["🌻","SUNFLOWER"],["🌺","HIBISCUS"],["🍂","AUTUMN"],["🌲","PINE"],
+["🍃","BOUGH"],["🌻","SUNFLOWER"],["🌺","HIBISCU
+S"],["🍂","AUTUMN"],["🌲","PINE"],
 ["🧱","CITY WALLS"],["🚪","GATE"],["🪜","LADDER"],["🛞","WHEEL"],["🛠️","BLACKSMITH"],
 ["📖","CODEX"],["✒️","STYLUS"],["🧵","PURPLE DYE"],["🪡","WEAVER"],["🧺","MARKET"],
 ["🏹","DIANA"],["🪽","MERCURY"],["♜","FORTRESS"],["♛","AUGUSTA"],["♞","KNIGHT"],
 ["✶","NORTH STAR"],["☼","IMPERIAL SUN"],["♢","SEAL"],["♧","SACRED BRANCH"],["⚜️","ROMAN EAGLE"]
 ];
 
-const grid=document.getElementById("grid");
-const modal=document.getElementById("modal");
+const API_URL = "/api/christmas";
+const GAME_ACTIVE = false;
 
-seals.forEach((s,i)=>{
-const b=document.createElement("button");
-b.type="button";
-b.className="tile";
-b.innerHTML=`<span class="sigil">${s[0]}</span><span class="num">${String(i+1).padStart(2,"0")}</span><span class="mini">${s[1]}</span>`;
-b.addEventListener("click",()=>{
-document.getElementById("modalIcon").textContent=s[0];
-document.getElementById("modalTitle").textContent=`SEAL ${String(i+1).padStart(2,"0")} · ${s[1]}`;
-document.getElementById("modalText").textContent="This seal is part of the preview. Selections will become available only after the game is officially activated.";
-modal.classList.add("open");
-});
-grid.appendChild(b);
+const grid = document.getElementById("grid");
+const modal = 
+document.getElementById("modal");
+const telegram = window.Telegram?.WebApp;
+
+let claimedNumbers = new Set();
+let myPick = null;
+
+if (telegram) 
+{
+  telegram.ready();
+  telegram.expand();
+}
+
+function updateStats() {
+  const claimed = 
+claimedNumbers.size;
+  document.getElementById("claimed").textContent = claimed;
+  document.getElementById("available").textContent = 100 - claimed;
+}
+
+function renderGrid() {
+  grid.innerHTML = "";
+
+  seals.forEach((s, i) => {
+    const number = i + 1;
+    const b = 
+document.createElement("button");
+    b.type = "button";
+    b.className = "tile";
+
+    if (claimedNumbers.has(number)) b.classList.add("taken");
+    if (myPick === number) 
+b.classList.add("selected");
+
+    const sigil = document.createElement("span");
+    sigil.className = "sigil";
+    sigil.textContent = s[0];
+
+    const num = 
+document.createElement("span");
+    num.className = "num";
+    num.textContent = String(number).padStart(2, "0");
+
+    const mini = document.createElement("span");
+    mini.className = 
+"mini";
+    mini.textContent = s[1];
+
+    b.append(sigil, num, mini);
+
+    b.addEventListener("click", () => {
+      
+document.getElementById("modalIcon").textContent = s[0];
+      document.getElementById("modalTitle").textContent =
+        `SEAL ${String(number).padStart(2, "0")} · 
+${s[1]}`;
+
+      let message;
+      if (myPick === number) {
+        message = "This is your reserved seal. The game is still in preview mode.";
+      } else if 
+(claimedNumbers.has(number)) {
+        message = "This seal has already been claimed.";
+      } else {
+        message = "This seal is available in the preview. The game has not officially opened yet.";
+      
+}
+
+      document.getElementById("modalText").textContent = message;
+      modal.classList.add("open");
+    });
+
+    grid.appendChild(b);
+  });
+
+  updateStats();
+}
+
+async function loadGameStatus() 
+{
+  if (!telegram?.initData) {
+    document.querySelector(".notice").textContent =
+      "PREVIEW — Open this page inside the official SESTERTIVS Telegram Mini App. Selection 
+remains disabled.";
+    return;
+  }
+
+  try {
+    const response = await fetch(API_URL, {
+      method: 
+"GET",
+      headers: { "X-Telegram-Init-Data": telegram.initData },
+      cache: "no-store"
+    });
+
+    const result = await 
+response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Connection error");
+    }
+
+    claimedNumbers = new 
+Set(
+      (result.symbols || [])
+        .filter(symbol => symbol.claimed)
+        .map(symbol => symbol.number)
+    );
+    myPick = result.myPick ?? 
+null;
+    renderGrid();
+
+    document.querySelector(".notice").textContent =
+      "PREVIEW — Telegram identity verified. Seal selection is not open 
+yet.";
+  } catch (error) {
+    console.error("Christmas status error:", error);
+    document.querySelector(".notice").textContent =
+      "PREVIEW — Secure connection 
+could not be verified. Selection remains disabled.";
+  }
+}
+
+document.getElementById("close").onclick = () => {
+  
+modal.classList.remove("open");
+};
+
+modal.addEventListener("click", e => {
+  if (e.target === modal) modal.classList.remove("open");
 });
 
-document.getElementById("close").onclick=()=>modal.classList.remove("open");
-modal.addEventListener("click",e=>{
-if(e.target===modal)modal.classList.remove("open");
-});
+renderGrid();
+loadGameStatus();
 </script>
 </body>
 </html>
